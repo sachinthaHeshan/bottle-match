@@ -11,12 +11,14 @@ import {
 } from "./logic";
 import { BOTTLE_COLORS } from "./types";
 import { POINTER_CURSOR, useArrowCursor } from "./cursors";
+import { sliceMenuButtons } from "./menu";
 import {
   createMusicButton,
   layoutMusicButton,
   playBackgroundMusic,
   syncBackgroundMusic,
 } from "./music";
+import { createPausePanel, type PausePanel } from "./pausePanel";
 import {
   addBottleShadow,
   addSharpSlice,
@@ -41,6 +43,7 @@ import {
   slotLogicalX,
 } from "./rack";
 import { stageFrame } from "./responsive";
+import { continueLevel, noteLevelReached, noteLevelStars } from "./menu";
 
 const TOP_SHELF_Y = 318 / 1140;
 const BOTTOM_SHELF_Y = 748 / 1140;
@@ -140,6 +143,10 @@ export class GameScene extends Phaser.Scene {
   private timeHudText!: Phaser.GameObjects.Text;
   private shownSecond = -1;
   private clockRunning = false;
+  private paused = false;
+  private pausedAt = 0;
+  private heldTweens: Phaser.Tweens.Tween[] = [];
+  private pausePanel!: PausePanel;
   private continueButton!: Phaser.GameObjects.Image;
   private continueBase = 1;
   private stars: Phaser.GameObjects.Image[] = [];
@@ -152,6 +159,10 @@ export class GameScene extends Phaser.Scene {
 
   constructor() {
     super("GameScene");
+  }
+
+  init(data: { level?: number } = {}): void {
+    this.level = continueLevel(data.level ?? 1);
   }
 
   preload(): void {
@@ -170,6 +181,9 @@ export class GameScene extends Phaser.Scene {
     this.load.audio("bg", "audio/bg.mp3");
     this.load.audio("victory", "audio/victory.mp3");
     this.load.image("sound", "images/mute-unmute.png");
+    this.load.image("menu-btn", "images/menu-btn.png");
+    this.load.image("pause-btn", "images/pause-btn.png");
+    this.load.image("menu-items", "images/menu-items.png");
     this.load.image("numbers", "images/numbers.png");
     this.load.image("correct", "images/correct.png");
     this.load.image("levels", "images/levels.png");
@@ -183,6 +197,7 @@ export class GameScene extends Phaser.Scene {
     playBackgroundMusic(this);
     useSharpTextures(this);
     sliceBottleSheet(this);
+    sliceMenuButtons(this);
     this.addNumberFrames();
     this.addLevelFrames();
 
@@ -220,6 +235,11 @@ export class GameScene extends Phaser.Scene {
     this.winOverlay = this.buildWinOverlay();
     this.winOverlay.setVisible(false);
     this.buildTutorial();
+    this.pausePanel = createPausePanel(this, {
+      pause: () => this.pausePlay(),
+      resume: () => this.resumePlay(),
+      menu: () => this.scene.start("MenuScene"),
+    });
     createMusicButton(this);
     this.buildPlayHud();
 
@@ -550,6 +570,7 @@ export class GameScene extends Phaser.Scene {
     this.swapping = false;
     this.won = false;
     this.moves = 0;
+    this.clearPause();
     this.roundStartedAt = this.time.now;
     this.clockRunning = true;
     this.shownSecond = -1;
@@ -602,6 +623,7 @@ export class GameScene extends Phaser.Scene {
 
   private onSlotClicked(index: number): void {
     if (
+      this.paused ||
       this.won ||
       this.swapping ||
       this.expanding ||
@@ -777,6 +799,7 @@ export class GameScene extends Phaser.Scene {
 
   private layoutChrome(popBanner = false): void {
     const frame = stageFrame(this.scale.width, this.scale.height);
+    this.pausePanel?.layout();
     layoutMusicButton(this);
 
     const clamped = Math.min(LEVEL_FRAMES.length, Math.max(1, this.level));
@@ -831,6 +854,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.won = true;
+    noteLevelReached(this.level + 1);
     this.selectedIndex = null;
     this.syncSelection();
     this.revealSecret();
@@ -1290,15 +1314,51 @@ export class GameScene extends Phaser.Scene {
     return `${minutes}:${String(seconds).padStart(2, "0")}`;
   }
 
+  private pausePlay(): void {
+    if (this.paused || this.won || !this.pausePanel) {
+      return;
+    }
+    this.paused = true;
+    this.pausedAt = this.time.now;
+    this.clockRunning = false;
+    this.heldTweens = this.tweens.getTweens().filter((tween) => tween.isPlaying());
+    this.heldTweens.forEach((tween) => tween.pause());
+    this.pausePanel.show();
+  }
+
+  private resumePlay(): void {
+    if (!this.paused) {
+      return;
+    }
+    this.roundStartedAt += this.time.now - this.pausedAt;
+    this.paused = false;
+    this.clockRunning = !this.won;
+    this.heldTweens.forEach((tween) => tween.resume());
+    this.heldTweens = [];
+    this.pausePanel.hide();
+  }
+
+  private clearPause(): void {
+    if (this.paused) {
+      this.heldTweens.forEach((tween) => tween.resume());
+      this.heldTweens = [];
+    }
+    this.paused = false;
+    this.pausePanel?.hide();
+  }
+
   private showVictory(): void {
     this.clockRunning = false;
+    this.pausePanel?.setAvailable(false);
     const elapsed = this.elapsedSeconds();
     this.shownSecond = elapsed;
     this.movesText.setText(String(this.moves));
     this.timeText.setText(this.formatClock(elapsed));
     this.movesHudText.setText(String(this.moves));
     this.timeHudText.setText(this.formatClock(elapsed));
-    this.presentStars(victoryStars(this.moves, elapsed, this.bestMoves));
+    const earned = victoryStars(this.moves, elapsed, this.bestMoves);
+    noteLevelStars(this.level, earned);
+    this.presentStars(earned);
 
     this.winBackdrop.setVisible(true).setAlpha(0);
     this.winOverlay.setVisible(true).setAlpha(0).setScale(0.35);
@@ -1390,5 +1450,6 @@ export class GameScene extends Phaser.Scene {
     this.confettiFront.stop(true);
     this.winBackdrop.setVisible(false);
     this.winOverlay.setVisible(false).setScale(1).setAlpha(1);
+    this.pausePanel?.setAvailable(true);
   }
 }

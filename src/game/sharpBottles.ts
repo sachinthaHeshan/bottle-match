@@ -26,6 +26,10 @@ const ART_KEYS = [
   "victory",
   "continue",
   "star",
+  "map",
+  "menu-btn",
+  "pause-btn",
+  "lock",
   "tap-bottle",
   "tap-swap",
   "sound",
@@ -90,6 +94,10 @@ export function addSharpSlice(
   width: number,
   height: number,
 ): void {
+  if (scene.textures.exists(frameName)) {
+    return;
+  }
+
   const source = scene.textures.get(sourceKey).getSourceImage();
   if (
     !(source instanceof HTMLImageElement) &&
@@ -110,9 +118,6 @@ export function addSharpSlice(
   context.imageSmoothingQuality = "high";
   context.drawImage(source, x, y, width, height, 0, 0, width, height);
 
-  if (scene.textures.exists(frameName)) {
-    scene.textures.remove(frameName);
-  }
   const texture = scene.textures.addCanvas(frameName, canvas);
   texture?.get().setSize(width, height, 0, 0);
 }
@@ -126,7 +131,7 @@ export function addBottleShadow(scene: Phaser.Scene): void {
     return;
   }
   if (scene.textures.exists("bottle-shadow")) {
-    scene.textures.remove("bottle-shadow");
+    return;
   }
 
   const source = scene.textures.get("bottle-shadow-src").getSourceImage();

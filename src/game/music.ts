@@ -50,6 +50,18 @@ function setMusicMuted(muted: boolean): void {
   }
 }
 
+/** Flips the saved mute flag, updates the corner button, and starts or stops the track. */
+export function toggleMusicMuted(scene: Phaser.Scene): boolean {
+  const muted = !isMusicMuted();
+  setMusicMuted(muted);
+  const button = musicButtons.get(scene);
+  if (button?.active) {
+    button.setFrame(muted ? 'muted' : 'on');
+  }
+  syncBackgroundMusic(scene);
+  return muted;
+}
+
 function addSoundFrames(scene: Phaser.Scene): void {
   const texture = scene.textures.get('sound');
   if (!texture.has('muted')) {
@@ -115,7 +127,7 @@ export function syncBackgroundMusic(scene: Phaser.Scene): void {
   music.play();
 }
 
-export function createMusicButton(scene: Phaser.Scene): void {
+export function createMusicButton(scene: Phaser.Scene): Phaser.GameObjects.Image {
   addSoundFrames(scene);
   const button = scene.add
     .image(0, 0, 'sound', isMusicMuted() ? 'muted' : 'on')
@@ -130,12 +142,9 @@ export function createMusicButton(scene: Phaser.Scene): void {
   });
 
   button.on('pointerdown', () => {
-    const muted = !isMusicMuted();
-    setMusicMuted(muted);
-    button.setFrame(muted ? 'muted' : 'on');
+    toggleMusicMuted(scene);
     scene.tweens.killTweensOf(button);
     layoutMusicButton(scene);
-    syncBackgroundMusic(scene);
     scene.tweens.add({
       targets: button,
       scale: button.scale * 0.92,
@@ -143,4 +152,5 @@ export function createMusicButton(scene: Phaser.Scene): void {
       yoyo: true,
     });
   });
+  return button;
 }

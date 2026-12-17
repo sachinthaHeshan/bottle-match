@@ -23,7 +23,27 @@ body {
   cursor: url('../images/cursor-arrow-32.png') 2 1, auto;
 }
 
+body.level-map {
+  background-color: #000000;
+  background-image: none;
+}
+
+body.menu-dim::before {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  inset: -20px;
+  background-color: #d2a26f;
+  background-image: url("../images/bg2.png");
+  background-position: center;
+  background-size: cover;
+  filter: blur(4px);
+  pointer-events: none;
+}
+
 #game {
+  position: relative;
+  z-index: 1;
   box-sizing: border-box;
   margin: 0;
   width: 100%;
