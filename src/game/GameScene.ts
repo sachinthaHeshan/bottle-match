@@ -163,6 +163,60 @@ export class GameScene extends Phaser.Scene {
 
   init(data: { level?: number } = {}): void {
     this.level = continueLevel(data.level ?? 1);
+    this.resetRunState();
+  }
+
+  /**
+   * Phaser reuses this scene object every time the scene starts again, so fields
+   * still point at the last run's destroyed objects. Clear them before create()
+   * runs, or layout code calls into dead objects and the scene freezes.
+   */
+  private resetRunState(): void {
+    const gone = undefined as never;
+    this.pausePanel = gone;
+    this.movesHud = gone;
+    this.timeHud = gone;
+    this.movesHudText = gone;
+    this.timeHudText = gone;
+    this.scoreMark = gone;
+    this.correctLabel = gone;
+    this.levelBanner = gone;
+    this.tutorial = gone;
+    this.rackLeft = gone;
+    this.rackMid = gone;
+    this.rackRight = gone;
+    this.lipLeft = gone;
+    this.lipMid = gone;
+    this.lipRight = gone;
+    this.cover = gone;
+    this.coverLeft = gone;
+    this.coverRight = gone;
+    this.winBackdrop = gone;
+    this.winOverlay = gone;
+    this.victoryBanner = gone;
+    this.movesText = gone;
+    this.timeText = gone;
+    this.continueButton = gone;
+    this.confettiBack = gone;
+    this.confettiFront = gone;
+    this.victoryTimer = undefined;
+    this.heldTweens = [];
+    this.coverMids = [];
+    this.zones = [];
+    this.playerBottles = [];
+    this.hiddenBottles = [];
+    this.bottleShadows = [];
+    this.stars = [];
+    this.selectedIndex = null;
+    this.swapping = false;
+    this.expanding = false;
+    this.won = false;
+    this.paused = false;
+    this.clockRunning = false;
+    this.tutorialActive = false;
+    this.shownStars = null;
+    this.shownSecond = -1;
+    this.midStretch = 1;
   }
 
   preload(): void {

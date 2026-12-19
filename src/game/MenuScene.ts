@@ -185,7 +185,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private hoverButton(button: MenuButton, over: boolean): void {
-    if (this.pressed || this.settingsOpen) {
+    if (this.pressed || this.settingsOpen || !button.getData('ready')) {
       return;
     }
     button.setData('hover', over);
@@ -203,7 +203,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private pressButton(button: MenuButton): void {
-    if (this.pressed || this.settingsOpen) {
+    if (this.pressed || this.settingsOpen || !button.getData('ready')) {
       return;
     }
     this.pressed = true;
@@ -437,7 +437,6 @@ export class MenuScene extends Phaser.Scene {
       if (button.getData('ready') && !button.getData('hover') && !this.pressed) {
         button.setY(y).setScale(scale).setAlpha(1);
       }
-      this.bindButton(button);
     });
     this.playIntro();
   }

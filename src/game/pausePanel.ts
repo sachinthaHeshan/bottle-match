@@ -39,34 +39,42 @@ export function createPausePanel(
 
   let open = false;
   let available = true;
-  let busy = false;
+  /** Set once Menu is pressed: the scene is about to change, so ignore every other press. */
+  let leaving = false;
 
-  const arm = (button: Phaser.GameObjects.Image, run: () => void, hit?: Phaser.Geom.Rectangle) => {
+  const arm = (
+    button: Phaser.GameObjects.Image,
+    run: () => void,
+    hit?: Phaser.Geom.Rectangle,
+  ) => {
     button.setInteractive(
       hit
         ? { cursor: POINTER_CURSOR, hitArea: hit, hitAreaCallback: Phaser.Geom.Rectangle.Contains }
         : { cursor: POINTER_CURSOR },
     );
+    const rest = () => button.setScale(button.getData('base') as number);
     button.on('pointerover', () => {
-      if (busy) {
-        return;
+      if (!leaving) {
+        button.setScale((button.getData('base') as number) * 1.04);
       }
-      button.setScale((button.getData('base') as number) * 1.04);
     });
     button.on('pointerout', () => {
-      if (busy) {
-        return;
+      if (!leaving) {
+        rest();
       }
-      button.setScale(button.getData('base') as number);
     });
     button.on('pointerdown', () => {
-      if (busy) {
+      if (leaving || !button.visible) {
         return;
       }
-      busy = true;
-      const base = button.getData('base') as number;
       scene.tweens.killTweensOf(button);
-      button.setScale(base * 0.94);
+      button.setScale((button.getData('base') as number) * 0.94);
+      // Spring back even if the press is ignored, so the button never stays squashed.
+      scene.time.delayedCall(90, () => {
+        if (button.active && !leaving) {
+          rest();
+        }
+      });
       run();
     });
   };
@@ -74,17 +82,26 @@ export function createPausePanel(
   arm(
     pause,
     () => {
-      if (!available || open) {
-        return;
+      if (available && !open) {
+        actions.pause();
       }
-      actions.pause();
     },
     new Phaser.Geom.Rectangle(PAUSE.x, PAUSE.y, PAUSE.width, PAUSE.height),
   );
-  arm(resume, () => actions.resume());
+  arm(resume, () => {
+    if (open) {
+      actions.resume();
+    }
+  });
   arm(
     menu,
-    () => actions.menu(),
+    () => {
+      if (!open) {
+        return;
+      }
+      leaving = true;
+      actions.menu();
+    },
     new Phaser.Geom.Rectangle(MENU.x, MENU.y, MENU.width, MENU.height),
   );
 
@@ -127,7 +144,6 @@ export function createPausePanel(
     },
     show: () => {
       open = true;
-      busy = false;
       placePause();
       placeChoices();
       dim.setVisible(true).setAlpha(0);
@@ -137,7 +153,6 @@ export function createPausePanel(
     },
     hide: () => {
       open = false;
-      busy = false;
       scene.tweens.killTweensOf([dim, resume, menu]);
       dim.setVisible(false);
       resume.setVisible(false).setAlpha(1);

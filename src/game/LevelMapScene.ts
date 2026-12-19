@@ -76,7 +76,7 @@ export class LevelMapScene extends Phaser.Scene {
       const level = zone.getData('level') as number;
       this.pressLevel(level);
     });
-    const lock = this.add.image(0, 0, 'lock').setVisible(false).setDepth(6).setAlpha(0.55);
+    const lock = this.add.image(0, 0, 'lock').setVisible(false).setDepth(6).setAlpha(0.75);
     const stars = [0, 1, 2].map(() =>
       this.add.image(0, 0, 'star').setOrigin(0.5).setVisible(false).setDepth(6),
     );

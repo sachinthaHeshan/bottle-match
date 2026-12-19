@@ -11,13 +11,13 @@ export const BADGE_RADIUS = 48 / MAP_SIZE.width;
  * Level 1 is the cottage, then the path climbs to the castle at level 7.
  */
 export const LEVEL_NODES: readonly { level: number; x: number; y: number }[] = [
-  { level: 1, x: 290 / MAP_SIZE.width, y: 731 / MAP_SIZE.height },
-  { level: 2, x: 622 / MAP_SIZE.width, y: 705 / MAP_SIZE.height },
-  { level: 3, x: 368 / MAP_SIZE.width, y: 383 / MAP_SIZE.height },
-  { level: 4, x: 700 / MAP_SIZE.width, y: 381 / MAP_SIZE.height },
-  { level: 5, x: 875 / MAP_SIZE.width, y: 251 / MAP_SIZE.height },
-  { level: 6, x: 1168 / MAP_SIZE.width, y: 527 / MAP_SIZE.height },
-  { level: 7, x: 1266 / MAP_SIZE.width, y: 282 / MAP_SIZE.height },
+  { level: 1, x: 283 / MAP_SIZE.width, y: 733 / MAP_SIZE.height },
+  { level: 2, x: 649 / MAP_SIZE.width, y: 686 / MAP_SIZE.height },
+  { level: 3, x: 366 / MAP_SIZE.width, y: 378 / MAP_SIZE.height },
+  { level: 4, x: 707 / MAP_SIZE.width, y: 381 / MAP_SIZE.height },
+  { level: 5, x: 904 / MAP_SIZE.width, y: 246 / MAP_SIZE.height },
+  { level: 6, x: 1175 / MAP_SIZE.width, y: 515 / MAP_SIZE.height },
+  { level: 7, x: 1265 / MAP_SIZE.width, y: 290 / MAP_SIZE.height },
 ];
 
 export type MapRect = { x: number; y: number; width: number; height: number };
