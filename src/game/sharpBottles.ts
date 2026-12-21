@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { BOTTLE_COLORS, type BottleColor } from "./types";
 
-/** Tight crops of images/bottles.png, one frame per bottle type. */
+/** Tight crops of images/bottles.webp, one frame per bottle type. */
 export const BOTTLE_FRAMES: Record<
   BottleColor,
   { x: number; y: number; w: number; h: number }
@@ -122,10 +122,10 @@ export function addSharpSlice(
   texture?.get().setSize(width, height, 0, 0);
 }
 
-/** Extra blur on images/bottle-shadow.png so silhouettes read through the curtain. */
+/** Extra blur on images/bottle-shadow.webp so silhouettes read through the curtain. */
 const SHADOW_BLUR_PX = 60;
 
-/** Soft bottle silhouette on the curtain, from images/bottle-shadow.png. */
+/** Soft bottle silhouette on the curtain, from images/bottle-shadow.webp. */
 export function addBottleShadow(scene: Phaser.Scene): void {
   if (!scene.textures.exists("bottle-shadow-src")) {
     return;

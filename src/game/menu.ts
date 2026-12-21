@@ -5,7 +5,7 @@ import { MAX_LEVEL } from './rack';
 export const LEVEL_MAP_SCENE = 'LevelMapScene';
 export const UNLOCK_KEY = 'bottle-match-unlocked';
 
-/** Pixel size of images/menu-items.png. */
+/** Pixel size of images/menu-items.webp. */
 export const MENU_SHEET = { width: 1536, height: 1024 };
 
 export type MenuAction = 'continue' | 'new-game' | 'levels' | 'settings';

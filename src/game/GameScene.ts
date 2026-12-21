@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { queueAllAssets } from "./assets";
 import {
   countCorrect,
   createSecret,
@@ -58,7 +59,7 @@ const LIP_TOP = 330;
 const LIP_HEIGHT = 96;
 const TUTORIAL_KEY = "bottle-match-tutorial";
 
-/** Tight crops of images/numbers.png, in order from 0 through 10. */
+/** Tight crops of images/numbers.webp, in order from 0 through 10. */
 const NUMBER_FRAMES = [
   [66, 11, 349, 347],
   [436, 14, 234, 341],
@@ -73,7 +74,7 @@ const NUMBER_FRAMES = [
   [1518, 360, 552, 354],
 ] as const;
 
-/** Crops of images/time-moves.png. Time is the left badge, moves the right. */
+/** Crops of images/time-moves.webp. Time is the left badge, moves the right. */
 const TIME_FRAME = { x: 0, y: 160, w: 1098, h: 420 };
 const MOVES_FRAME = { x: 1104, y: 160, w: 1068, h: 420 };
 /** Center of the empty wood well inside each crop. */
@@ -86,7 +87,7 @@ const MOVES_WELL = {
   y: (414 - MOVES_FRAME.y) / MOVES_FRAME.h,
 };
 
-/** Tight crops of images/levels.png, levels 1 through 7. */
+/** Tight crops of images/levels.webp, levels 1 through 7. */
 const LEVEL_FRAMES = [
   [33, 35, 482, 316],
   [531, 32, 478, 319],
@@ -220,30 +221,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.image("rack", "images/rack2.png");
-    this.load.image("cover", "images/Cover.png");
-    this.load.image("victory", "images/victory-5.png");
-    this.load.image("continue", "images/continue-button.png");
-    this.load.image("star", "images/star.png");
-    this.load.image("tap-bottle", "images/tap-a-bottle-tooltip.png");
-    this.load.image(
-      "tap-swap",
-      "images/Tap%20Another%20to%20Swap%20Bottle.png",
-    );
-    this.load.audio("tap", "audio/tap.wav");
-    this.load.audio("swap", "audio/swap.wav");
-    this.load.audio("bg", "audio/bg.mp3");
-    this.load.audio("victory", "audio/victory.mp3");
-    this.load.image("sound", "images/mute-unmute.png");
-    this.load.image("menu-btn", "images/menu-btn.png");
-    this.load.image("pause-btn", "images/pause-btn.png");
-    this.load.image("menu-items", "images/menu-items.png");
-    this.load.image("numbers", "images/numbers.png");
-    this.load.image("correct", "images/correct.png");
-    this.load.image("levels", "images/levels.png");
-    this.load.image("time-moves", "images/time-moves.png");
-    this.load.image("bottles", "images/bottles.png");
-    this.load.image("bottle-shadow-src", "images/bottle-shadow.png");
+    queueAllAssets(this);
   }
 
   create(): void {

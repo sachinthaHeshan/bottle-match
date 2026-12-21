@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import './style.css';
+import { BootScene } from './game/BootScene';
 import { GameScene } from './game/GameScene';
 import { LevelMapScene } from './game/LevelMapScene';
 import { MenuScene } from './game/MenuScene';
@@ -13,7 +14,7 @@ const game = new Phaser.Game({
   width: base.width,
   height: base.height,
   transparent: true,
-  scene: [MenuScene, GameScene, LevelMapScene],
+  scene: [BootScene, MenuScene, GameScene, LevelMapScene],
   antialias: true,
   antialiasGL: true,
   pixelArt: false,

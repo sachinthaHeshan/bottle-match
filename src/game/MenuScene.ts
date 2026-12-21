@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { queueAllAssets } from './assets';
 import type { BottleColor } from './types';
 import { POINTER_CURSOR, useArrowCursor } from './cursors';
 import {
@@ -57,14 +58,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.image('title', 'images/title.png');
-    this.load.image('sound', 'images/mute-unmute.png');
-    this.load.audio('bg', 'audio/bg.mp3');
-    this.load.image('rack', 'images/rack2.png');
-    this.load.image('cover', 'images/Cover.png');
-    this.load.image('bottles', 'images/bottles.png');
-    this.load.image('bottle-shadow-src', 'images/bottle-shadow.png');
-    this.load.image('menu-items', 'images/menu-items.png');
+    queueAllAssets(this);
   }
 
   create(): void {

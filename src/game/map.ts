@@ -1,13 +1,13 @@
 import { MAX_LEVEL } from './rack';
 
-/** Pixel size of images/map2.png. Badge centers were measured on this image. */
+/** Pixel size of images/map2.webp. Badge centers were measured on this image. */
 export const MAP_SIZE = { width: 1535, height: 1024 };
 
 /** Gold-rim radius of a level badge, as a fraction of the map width. */
 export const BADGE_RADIUS = 48 / MAP_SIZE.width;
 
 /**
- * Center of each numbered badge on images/map2.png, as fractions of the image.
+ * Center of each numbered badge on images/map2.webp, as fractions of the image.
  * Level 1 is the cottage, then the path climbs to the castle at level 7.
  */
 export const LEVEL_NODES: readonly { level: number; x: number; y: number }[] = [
@@ -48,7 +48,7 @@ export function fitMap(viewWidth: number, viewHeight: number): MapRect {
   };
 }
 
-/** Display width of images/lock.png so the padlock covers the badge. */
+/** Display width of images/lock.webp so the padlock covers the badge. */
 export function lockDisplayWidth(radius: number): number {
   return radius * 2 * 1.42;
 }

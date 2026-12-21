@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { POINTER_CURSOR } from './cursors';
 import { stageFrame } from './responsive';
 
-/** Opaque pixels of images/menu-btn.png. The file has empty padding around the pill. */
+/** Opaque pixels of images/menu-btn.webp. The file has empty padding around the pill. */
 const ART = { x: 50, y: 166, contentWidth: 1660, contentHeight: 551 };
 
 const buttons = new WeakMap<Phaser.Scene, Phaser.GameObjects.Image>();

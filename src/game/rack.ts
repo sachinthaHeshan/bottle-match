@@ -1,10 +1,10 @@
-/** Source pixels of rack2.png. The curved posts stay in the end caps; only the middle stretches. */
+/** Source pixels of rack2.webp. The curved posts stay in the end caps; only the middle stretches. */
 export const RACK_SRC_W = 1380;
 export const RACK_SRC_H = 1140;
 export const RACK_CAP_W = 220;
 export const RACK_MID_W = RACK_SRC_W - RACK_CAP_W * 2;
 
-/** Source pixels of Cover.png. The gold knobs stay in the end caps. */
+/** Source pixels of Cover.webp. The gold knobs stay in the end caps. */
 export const COVER_SRC_W = 1774;
 export const COVER_SRC_H = 887;
 export const COVER_CAP_W = 220;
