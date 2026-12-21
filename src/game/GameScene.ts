@@ -45,6 +45,8 @@ import {
 } from "./rack";
 import { stageFrame } from "./responsive";
 import { continueLevel, noteLevelReached, noteLevelStars } from "./menu";
+import { gameplayStart, gameplayStop, requestMidgameAd } from "./crazygames";
+import { setAdPlaying } from "./music";
 
 const TOP_SHELF_Y = 318 / 1140;
 const BOTTOM_SHELF_Y = 748 / 1140;
@@ -594,6 +596,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private startRound(): void {
+    void gameplayStart();
     const palette = paletteForLevel(this.level);
     this.secret = createSecret(Math.random, palette);
     this.playerSlots = createWrongOrder(this.secret);
@@ -1085,8 +1088,7 @@ export class GameScene extends Phaser.Scene {
         yoyo: true,
         onComplete: () => {
           if (this.level < MAX_LEVEL) {
-            this.hideVictory();
-            this.advanceLevel();
+            this.runMidgameAdThenAdvance();
             return;
           }
           this.startRound();
@@ -1356,6 +1358,7 @@ export class GameScene extends Phaser.Scene {
     this.heldTweens = this.tweens.getTweens().filter((tween) => tween.isPlaying());
     this.heldTweens.forEach((tween) => tween.pause());
     this.pausePanel.show();
+    void gameplayStop();
   }
 
   private resumePlay(): void {
@@ -1368,6 +1371,7 @@ export class GameScene extends Phaser.Scene {
     this.heldTweens.forEach((tween) => tween.resume());
     this.heldTweens = [];
     this.pausePanel.hide();
+    void gameplayStart();
   }
 
   private clearPause(): void {
@@ -1380,6 +1384,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private showVictory(): void {
+    void gameplayStop();
     this.clockRunning = false;
     this.pausePanel?.setAvailable(false);
     const elapsed = this.elapsedSeconds();
@@ -1461,6 +1466,32 @@ export class GameScene extends Phaser.Scene {
         delay: 280 + stage.delay,
         ease: "Back.easeOut",
       });
+    });
+  }
+
+  /**
+   * The level transition is the one break where an ad is allowed: never during
+   * active play, and never on a navigation button. Frequency is the platform's
+   * to police — it reports adCooldown as an ordinary error — so we ask every
+   * time and advance regardless of how the request ends. The final level keeps
+   * its plain restart so an ad is never chained into one.
+   */
+  private runMidgameAdThenAdvance(): void {
+    void requestMidgameAd({
+      adStarted: () => {
+        setAdPlaying(true);
+        this.scene.pause();
+      },
+      adEnded: () => {
+        setAdPlaying(false);
+        this.scene.resume();
+      },
+    }).then(() => {
+      if (!this.sys.isActive() && !this.sys.isPaused()) {
+        return;
+      }
+      this.hideVictory();
+      this.advanceLevel();
     });
   }
 

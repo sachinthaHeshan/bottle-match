@@ -1,10 +1,15 @@
 import Phaser from 'phaser';
 import './style.css';
+import { initCrazyGames } from './game/crazygames';
 import { BootScene } from './game/BootScene';
 import { GameScene } from './game/GameScene';
 import { LevelMapScene } from './game/LevelMapScene';
 import { MenuScene } from './game/MenuScene';
 import { applyResponsiveGameScale, gameBaseSize } from './game/responsive';
+
+// Started here, never awaited. On a domain the SDK refuses to run on it waits
+// ~7s before giving up, and the loading bar must not sit behind that.
+void initCrazyGames();
 
 const base = gameBaseSize();
 

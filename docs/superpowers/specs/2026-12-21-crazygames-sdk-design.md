@@ -1,7 +1,8 @@
 # CrazyGames SDK integration — design
 
 Date: 2026-12-21
-Status: awaiting approval
+Status: steps 1-5 implemented (wrapper, lifecycle, landing in gameplay, platform mute,
+midgame ad). Step 6, banners, not yet built.
 
 ## Intent
 

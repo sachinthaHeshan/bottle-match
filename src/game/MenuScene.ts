@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { queueAllAssets } from './assets';
+import { gameplayStop } from './crazygames';
 import type { BottleColor } from './types';
 import { POINTER_CURSOR, useArrowCursor } from './cursors';
 import {
@@ -69,6 +70,7 @@ export class MenuScene extends Phaser.Scene {
     sliceBottleSheet(this);
     sliceMenuButtons(this);
     document.body.classList.add('menu-dim');
+    void gameplayStop();
 
     this.rack = this.add.image(0, 0, 'rack', '__BASE').setDepth(2);
     this.lip = this.add.image(0, 0, 'rack').setDepth(6);

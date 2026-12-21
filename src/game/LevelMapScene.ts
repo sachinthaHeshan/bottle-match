@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { queueAllAssets } from './assets';
+import { gameplayStop } from './crazygames';
 import { ARROW_CURSOR, POINTER_CURSOR, useArrowCursor } from './cursors';
 import {
   LEVEL_NODES,
@@ -45,6 +46,7 @@ export class LevelMapScene extends Phaser.Scene {
     useSharpTextures(this);
     this.leaving = false;
     document.body.classList.add('level-map');
+    void gameplayStop();
 
     this.backdrop = this.add
       .rectangle(0, 0, 10, 10, BACKDROP, 1)

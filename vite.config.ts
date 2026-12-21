@@ -8,6 +8,30 @@ import { defineConfig } from 'vitest/config';
 /** Text assets worth precompressing. Images and audio are already compressed. */
 const COMPRESSIBLE = /\.(js|mjs|css|html|svg|json|map)$/;
 
+const SDK_SCRIPT_URL = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
+
+/**
+ * Injects the CrazyGames SDK script tag, which cannot be bundled because it is
+ * served from their CDN. Deliberately left out of the single-file build: that
+ * artifact exists to be self-contained, and a script tag would have it reach
+ * for a third-party host everywhere except CrazyGames itself. The wrapper's
+ * environment guard turns every SDK call into a no-op when the tag is absent.
+ */
+function crazyGamesSdk(): Plugin {
+  return {
+    name: 'crazygames-sdk',
+    transformIndexHtml() {
+      return [
+        {
+          tag: 'script',
+          attrs: { src: SDK_SCRIPT_URL },
+          injectTo: 'head-prepend' as const,
+        },
+      ];
+    },
+  };
+}
+
 /**
  * Writes a .br and .gz beside every text asset so a static host can serve them
  * directly (nginx gzip_static/brotli_static, Netlify, Cloudflare, …) instead of
@@ -57,7 +81,9 @@ export default defineConfig(({ mode }) => {
     // src/game/assets.ts, so there is nothing to copy verbatim. Leaving this on
     // would ship a second, uncompressed copy of the whole asset set.
     publicDir: false,
-    plugins: single ? [viteSingleFile(), precompress()] : [precompress()],
+    plugins: single
+      ? [viteSingleFile(), precompress()]
+      : [crazyGamesSdk(), precompress()],
     build: single
       ? {
           outDir: 'dist-single',

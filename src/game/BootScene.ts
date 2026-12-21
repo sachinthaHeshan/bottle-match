@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import { PAGE_BACKGROUND, queueAllAssets } from './assets';
+import { loadingStart, loadingStop, onPlatformMuteChange } from './crazygames';
+import { continueLevel, readUnlockedLevel } from './menu';
+import { registerSoundManager, setPlatformMuted } from './music';
 
 export const BOOT_SCENE = 'BootScene';
 
@@ -22,6 +25,9 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     document.body.classList.add('booting');
+    registerSoundManager(this);
+    void onPlatformMuteChange(setPlatformMuted);
+    void loadingStart();
     this.pageBackground = loadPageImage(PAGE_BACKGROUND);
 
     const textStyle: Phaser.Types.GameObjects.Text.TextStyle = {
@@ -49,7 +55,11 @@ export class BootScene extends Phaser.Scene {
     this.drawFill();
     this.pageBackground.then(() => {
       document.body.classList.remove('booting');
-      this.scene.start('MenuScene');
+      void loadingStop();
+      // CrazyGames' Full Launch tier requires landing directly in gameplay, so
+      // we open on the player's current level rather than the title menu. The
+      // menu is still reachable from the pause overlay and the level map.
+      this.scene.start('GameScene', { level: continueLevel(readUnlockedLevel()) });
     });
   }
 
