@@ -1,4 +1,4 @@
-/** Ten bottle types, in sheet order: top row, then bottom row of images/bottles.png. */
+/** Ten bottle types, in sheet order: top row, then bottom row of images/bottles.webp. */
 export const BOTTLE_COLORS = [
   'red',
   'blue',

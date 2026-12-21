@@ -16,11 +16,17 @@ body {
   -webkit-user-select: none;
   user-select: none;
   background-color: #d2a26f;
-  background-image: url('../images/bg2.png');
+  background-image: url('../images/bg2.webp');
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
   cursor: url('../images/cursor-arrow-32.png') 2 1, auto;
+}
+
+/* Plain backdrop while BootScene downloads assets, so nothing half-loaded shows. */
+body.booting {
+  background-color: #2b170b;
+  background-image: none;
 }
 
 body.level-map {
@@ -34,7 +40,7 @@ body.menu-dim::before {
   z-index: 0;
   inset: -20px;
   background-color: #d2a26f;
-  background-image: url("../images/bg2.png");
+  background-image: url("../images/bg2.webp");
   background-position: center;
   background-size: cover;
   filter: blur(4px);

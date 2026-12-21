@@ -7,6 +7,43 @@ const MUSIC_VOLUME = 0.45;
 const musicButtons = new WeakMap<Phaser.Scene, Phaser.GameObjects.Image>();
 let unlockListenerAttached = false;
 
+/*
+ * Three inputs, one effect.
+ *
+ * The player's own mute button is a MUSIC toggle: sound effects keep playing
+ * when it is on. The platform's mute setting and ad playback are different —
+ * both must silence everything — so they drive the global sound manager
+ * instead, layered above the player's preference. The button therefore stays
+ * responsive and keeps its meaning; it simply cannot un-mute over the platform.
+ */
+let platformMuted = false;
+let adPlaying = false;
+let sounds: Phaser.Sound.BaseSoundManager | undefined;
+
+function applyGlobalMute(): void {
+  if (sounds) {
+    sounds.mute = platformMuted || adPlaying;
+  }
+}
+
+/** Called by the first scene to boot, so the flags have something to act on. */
+export function registerSoundManager(scene: Phaser.Scene): void {
+  sounds = scene.sound;
+  applyGlobalMute();
+}
+
+/** The CrazyGames mute setting. Takes priority over the in-game button. */
+export function setPlatformMuted(muted: boolean): void {
+  platformMuted = muted;
+  applyGlobalMute();
+}
+
+/** Silences everything for the duration of an ad, as the ad policy requires. */
+export function setAdPlaying(playing: boolean): void {
+  adPlaying = playing;
+  applyGlobalMute();
+}
+
 function backgroundTracks(scene: Phaser.Scene): Phaser.Sound.BaseSound[] {
   return scene.sound.getAll('bg');
 }

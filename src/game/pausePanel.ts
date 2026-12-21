@@ -2,10 +2,10 @@ import Phaser from 'phaser';
 import { POINTER_CURSOR } from './cursors';
 import { stageFrame } from './responsive';
 
-/** Opaque pixels of images/pause-btn.png. */
+/** Opaque pixels of images/pause-btn.webp. */
 const PAUSE = { x: 353, y: 96, width: 814, height: 835 };
 
-/** Opaque pixels of images/menu-btn.png. */
+/** Opaque pixels of images/menu-btn.webp. */
 const MENU = { x: 50, y: 166, width: 1660, height: 551 };
 
 export type PausePanel = {
